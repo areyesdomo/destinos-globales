@@ -1,1 +1,441 @@
-<p>clientes works!</p>
+
+<div class="pagina-clientes">
+
+  <header class="topbar">
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">🌐</span>
+      <div class="brand-text">
+        <h2>Destinos <strong>Globales</strong></h2>
+        <small>Agencia de Viajes</small>
+      </div>
+    </a>
+
+    <nav class="navigation">
+      <a routerLink="/dashboard" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a routerLink="/reservas" routerLinkActive="active">
+        <span>▣</span> Reservas
+      </a>
+
+      <a routerLink="/pagos" routerLinkActive="active">
+        <span>▣</span> Pagos
+      </a>
+
+      <a routerLink="/paquetes" routerLinkActive="active">
+        <span>✈</span> Paquetes
+      </a>
+
+      <a routerLink="/clientes" routerLinkActive="active">
+        <span>♟</span> Clientes
+      </a>
+
+      <a routerLink="/reportes" routerLinkActive="active">
+        <span>▥</span> Reportes
+      </a>
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">👤</div>
+      <div class="profile-info">
+        <strong>{{ nombreUsuario }}</strong>
+        <small>Administrador</small>
+      </div>
+      <button class="btn-logout" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+
+    <section class="encabezado-pagina">
+      <div>
+        <span class="subtitulo">GESTIÓN COMERCIAL</span>
+        <h1>Gestión de clientes</h1>
+        <p>Administra la información, actividad e historial de tus clientes.</p>
+      </div>
+
+      <button class="btn-principal" (click)="abrirFormulario()">
+        ＋ Nuevo cliente
+      </button>
+    </section>
+
+    <section class="estadisticas">
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-azul">♟</div>
+        <div>
+          <span>Total de clientes</span>
+          <h2>{{ clientes.length }}</h2>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-verde">✓</div>
+        <div>
+          <span>Clientes activos</span>
+          <h2>{{ totalActivos }}</h2>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-naranja">◷</div>
+        <div>
+          <span>Clientes inactivos</span>
+          <h2>{{ totalInactivos }}</h2>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-morado">▣</div>
+        <div>
+          <span>Reservas registradas</span>
+          <h2>{{ totalReservas }}</h2>
+        </div>
+      </article>
+
+    </section>
+
+    <section class="panel-clientes">
+
+      <div class="barra-herramientas">
+        <div>
+          <h2>Directorio de clientes</h2>
+          <p>Consulta, registra y administra los clientes de la agencia.</p>
+        </div>
+
+        <div class="filtros">
+          <div class="buscador">
+            <span>⌕</span>
+            <input
+              type="text"
+              [(ngModel)]="busqueda"
+              placeholder="Buscar nombre, identificación o correo..."
+            />
+          </div>
+
+          <select [(ngModel)]="filtroEstado">
+            <option value="Todos">Todos los estados</option>
+            <option value="Activo">Activos</option>
+            <option value="Inactivo">Inactivos</option>
+          </select>
+
+          <button class="btn-actualizar" (click)="actualizarDatos()">
+            ↻ Actualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="tabla-contenedor">
+
+        <table *ngIf="clientesFiltrados.length > 0">
+          <thead>
+            <tr>
+              <th>CLIENTE</th>
+              <th>IDENTIFICACIÓN</th>
+              <th>CONTACTO</th>
+              <th>FECHA DE REGISTRO</th>
+              <th>ESTADO</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let cliente of clientesFiltrados">
+              <td>
+                <div class="cliente-celda">
+                  <div class="cliente-avatar">
+                    {{ cliente.nombres.charAt(0) }}{{ cliente.apellidos.charAt(0) }}
+                  </div>
+                  <div>
+                    <strong>{{ cliente.nombres }} {{ cliente.apellidos }}</strong>
+                    <small>{{ cliente.direccion || 'Sin dirección registrada' }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ cliente.identificacion }}</td>
+
+              <td>
+                <strong>{{ cliente.telefono }}</strong>
+                <small class="texto-secundario">{{ cliente.correo }}</small>
+              </td>
+
+              <td>{{ cliente.fechaRegistro | date:'dd/MM/yyyy' }}</td>
+
+              <td>
+                <span class="estado"
+                  [class.activo]="cliente.estado === 'Activo'"
+                  [class.inactivo]="cliente.estado === 'Inactivo'">
+                  {{ cliente.estado }}
+                </span>
+              </td>
+
+              <td>
+                <div class="acciones">
+                  <button class="accion ver" title="Ver historial"
+                    (click)="verDetalle(cliente)">◉</button>
+
+                  <button class="accion editar" title="Editar"
+                    (click)="editarCliente(cliente)">✎</button>
+
+                  <button class="accion estado-btn" title="Cambiar estado"
+                    (click)="cambiarEstado(cliente)">↻</button>
+
+                  <button class="accion eliminar" title="Eliminar"
+                    (click)="eliminarCliente(cliente)">×</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="vacio" *ngIf="clientesFiltrados.length === 0">
+          <div class="vacio-icono">♟</div>
+          <h3>No hay clientes para mostrar</h3>
+          <p>
+            Registra un cliente nuevo o modifica los filtros de búsqueda.
+          </p>
+          <button class="btn-principal" (click)="abrirFormulario()">
+            ＋ Registrar primer cliente
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="pie-pagina">
+      Destinos Globales © 2026 | Sistema de Gestión de Agencia de Viajes
+    </footer>
+
+  </main>
+</div>
+
+
+<!-- MODAL NUEVO / EDITAR CLIENTE -->
+<div class="modal-fondo" *ngIf="mostrarFormulario"
+     (click)="cerrarFormulario()">
+
+  <section class="modal" (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <span class="subtitulo">INFORMACIÓN DEL CLIENTE</span>
+        <h2>{{ modoEdicion ? 'Editar cliente' : 'Registrar nuevo cliente' }}</h2>
+        <p>Completa los datos para guardar el registro.</p>
+      </div>
+
+      <button class="cerrar-modal" (click)="cerrarFormulario()">×</button>
+    </header>
+
+    <div class="modal-body">
+
+      <div class="formulario-grid">
+
+        <div class="campo">
+          <label>Nombres *</label>
+          <input type="text" [(ngModel)]="formulario.nombres"
+                 placeholder="Ingrese los nombres">
+        </div>
+
+        <div class="campo">
+          <label>Apellidos *</label>
+          <input type="text" [(ngModel)]="formulario.apellidos"
+                 placeholder="Ingrese los apellidos">
+        </div>
+
+        <div class="campo">
+          <label>Identificación *</label>
+          <input type="text" [(ngModel)]="formulario.identificacion"
+                 placeholder="Cédula o pasaporte">
+        </div>
+
+        <div class="campo">
+          <label>Teléfono *</label>
+          <input type="tel" [(ngModel)]="formulario.telefono"
+                 placeholder="Número de contacto">
+        </div>
+
+        <div class="campo campo-completo">
+          <label>Correo electrónico *</label>
+          <input type="email" [(ngModel)]="formulario.correo"
+                 placeholder="correo@ejemplo.com">
+        </div>
+
+        <div class="campo campo-completo">
+          <label>Dirección</label>
+          <input type="text" [(ngModel)]="formulario.direccion"
+                 placeholder="Dirección domiciliaria">
+        </div>
+
+        <div class="campo campo-completo" *ngIf="modoEdicion">
+          <label>Estado del cliente</label>
+          <select [(ngModel)]="formulario.estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="nota-formulario">
+        Los campos marcados con * son obligatorios.
+      </div>
+
+    </div>
+
+    <footer class="modal-footer">
+      <button class="btn-cancelar" (click)="cerrarFormulario()">
+        Cancelar
+      </button>
+
+      <button class="btn-guardar" (click)="guardarCliente()">
+        {{ modoEdicion ? 'Guardar cambios' : 'Registrar cliente' }}
+      </button>
+    </footer>
+
+  </section>
+</div>
+
+
+<!-- MODAL DETALLE E HISTORIAL -->
+<div class="modal-fondo detalle-fondo" *ngIf="mostrarDetalle"
+     (click)="cerrarDetalle()">
+
+  <section class="modal modal-detalle" (click)="$event.stopPropagation()"
+           *ngIf="clienteSeleccionado">
+
+    <header class="modal-header">
+      <div>
+        <span class="subtitulo">EXPEDIENTE DEL CLIENTE</span>
+        <h2>{{ nombreCompletoSeleccionado }}</h2>
+        <p>Información personal, reservas y pagos registrados.</p>
+      </div>
+
+      <button class="cerrar-modal" (click)="cerrarDetalle()">×</button>
+    </header>
+
+    <div class="detalle-contenido">
+
+      <section class="datos-cliente">
+        <div>
+          <span>Identificación</span>
+          <strong>{{ clienteSeleccionado.identificacion }}</strong>
+        </div>
+        <div>
+          <span>Teléfono</span>
+          <strong>{{ clienteSeleccionado.telefono }}</strong>
+        </div>
+        <div>
+          <span>Correo</span>
+          <strong>{{ clienteSeleccionado.correo }}</strong>
+        </div>
+        <div>
+          <span>Dirección</span>
+          <strong>{{ clienteSeleccionado.direccion || 'No registrada' }}</strong>
+        </div>
+      </section>
+
+      <section class="resumen-historial">
+        <article>
+          <span>Reservas</span>
+          <strong>{{ reservasDelCliente.length }}</strong>
+        </article>
+        <article>
+          <span>Total contratado</span>
+          <strong>${{ totalComprasCliente | number:'1.2-2' }}</strong>
+        </article>
+        <article>
+          <span>Total pagado</span>
+          <strong>${{ totalPagadoCliente | number:'1.2-2' }}</strong>
+        </article>
+        <article>
+          <span>Saldo estimado</span>
+          <strong>${{ saldoPendienteCliente | number:'1.2-2' }}</strong>
+        </article>
+      </section>
+
+      <section class="historial-seccion">
+        <div class="titulo-historial">
+          <h3>Historial de reservas</h3>
+          <span>{{ reservasDelCliente.length }} registros</span>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table *ngIf="reservasDelCliente.length > 0">
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>PAQUETE</th>
+                <th>FECHA DE SALIDA</th>
+                <th>TOTAL</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let reserva of reservasDelCliente">
+                <td>{{ reserva.codigo || reserva.id || '—' }}</td>
+                <td>
+                  <strong>{{ reserva.paqueteNombre || 'Paquete' }}</strong>
+                  <small class="texto-secundario">{{ reserva.destino }}</small>
+                </td>
+                <td>{{ reserva.fechaSalida | date:'dd/MM/yyyy' }}</td>
+                <td>${{ reserva.total || 0 | number:'1.2-2' }}</td>
+                <td>{{ reserva.estado || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="mensaje-vacio" *ngIf="reservasDelCliente.length === 0">
+            Este cliente todavía no tiene reservas registradas.
+          </p>
+        </div>
+      </section>
+
+      <section class="historial-seccion">
+        <div class="titulo-historial">
+          <h3>Historial de pagos</h3>
+          <span>{{ pagosDelCliente.length }} movimientos</span>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table *ngIf="pagosDelCliente.length > 0">
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>RESERVA</th>
+                <th>FECHA</th>
+                <th>MÉTODO</th>
+                <th>MONTO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let pago of pagosDelCliente">
+                <td>{{ pago.codigo || pago.id || '—' }}</td>
+                <td>{{ pago.codigoReserva || pago.reservaId || '—' }}</td>
+                <td>{{ pago.fecha | date:'dd/MM/yyyy' }}</td>
+                <td>{{ pago.metodo || '—' }}</td>
+                <td class="monto-pago">
+                  ${{ pago.monto || 0 | number:'1.2-2' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="mensaje-vacio" *ngIf="pagosDelCliente.length === 0">
+            Este cliente todavía no tiene pagos registrados.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="modal-footer">
+      <button class="btn-cancelar" (click)="cerrarDetalle()">Cerrar</button>
+    </footer>
+
+  </section>
+</div>
