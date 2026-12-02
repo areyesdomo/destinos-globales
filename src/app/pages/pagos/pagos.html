@@ -1,0 +1,489 @@
+
+<div class="pagina-pagos">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">🌐</span>
+      <div class="brand-text">
+        <h2>Destinos <strong>Globales</strong></h2>
+        <small>Agencia de Viajes</small>
+      </div>
+    </a>
+
+    <nav class="navigation">
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a routerLink="/reservas" routerLinkActive="active">
+        <span>▣</span> Reservas
+      </a>
+
+      <a routerLink="/pagos" routerLinkActive="active">
+        <span>▣</span> Pagos
+      </a>
+
+      <a routerLink="/paquetes" routerLinkActive="active">
+        <span>✈</span> Paquetes
+      </a>
+
+      <a routerLink="/clientes" routerLinkActive="active">
+        <span>♟</span> Clientes
+      </a>
+
+      <a routerLink="/reportes" routerLinkActive="active">
+        <span>▥</span> Reportes
+      </a>
+
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">👤</div>
+
+      <div class="profile-info">
+        <strong>Administrador</strong>
+        <small>Destinos Globales</small>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+
+  </header>
+
+  <!-- CONTENIDO -->
+  <main class="contenedor">
+
+    <section class="encabezado-pagina">
+      <div>
+        <span class="subtitulo">GESTIÓN FINANCIERA</span>
+        <h1>Pagos y Facturación</h1>
+        <p>
+          Administra los pagos, abonos y comprobantes de las reservas
+          registradas en Destinos Globales.
+        </p>
+      </div>
+
+      <button class="btn-actualizar" (click)="recargarDatos()">
+        ↻ Actualizar información
+      </button>
+    </section>
+
+    <!-- MENSAJES -->
+    <div class="mensaje-exito" *ngIf="mensaje">
+      ✓ {{ mensaje }}
+    </div>
+
+    <div class="mensaje-error" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <!-- INDICADORES -->
+    <section class="estadisticas">
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-azul">＄</div>
+        <div>
+          <span>Total recaudado</span>
+          <h2>{{ totalRecaudado | currency:'USD':'symbol':'1.2-2' }}</h2>
+          <small>Pagos registrados</small>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-naranja">◷</div>
+        <div>
+          <span>Saldo pendiente</span>
+          <h2>{{ totalPendiente | currency:'USD':'symbol':'1.2-2' }}</h2>
+          <small>Por cobrar</small>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-verde">✓</div>
+        <div>
+          <span>Pagos registrados</span>
+          <h2>{{ pagosRegistrados }}</h2>
+          <small>Transacciones realizadas</small>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-morado">▤</div>
+        <div>
+          <span>Reservas pagadas</span>
+          <h2>{{ pagosCompletados }}</h2>
+          <small>Con saldo cancelado</small>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- LISTADO DE PAGOS -->
+    <section class="panel-pagos">
+
+      <div class="panel-encabezado">
+        <div>
+          <h2>Gestión de pagos</h2>
+          <p>Consulta los valores de cada reserva confirmada.</p>
+        </div>
+        <span class="contador">
+          {{ cuentasFiltradas.length }} registros
+        </span>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="barra-herramientas">
+
+        <div class="buscador">
+          <span>⌕</span>
+          <input
+            type="text"
+            [(ngModel)]="busqueda"
+            placeholder="Buscar código, cliente o paquete..."
+          />
+        </div>
+
+        <select [(ngModel)]="filtroEstado">
+          <option value="Todos">Todos los estados</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Abono parcial">Abono parcial</option>
+          <option value="Pagado">Pagado</option>
+        </select>
+
+      </div>
+
+      <!-- TABLA -->
+      <div class="tabla-contenedor">
+
+        <table *ngIf="cuentasFiltradas.length > 0">
+
+          <thead>
+            <tr>
+              <th>CÓDIGO</th>
+              <th>CLIENTE</th>
+              <th>PAQUETE</th>
+              <th>TOTAL</th>
+              <th>ABONADO</th>
+              <th>SALDO</th>
+              <th>ESTADO</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let cuenta of cuentasFiltradas">
+
+              <td>
+                <strong class="codigo">
+                  {{ cuenta.reserva.codigo }}
+                </strong>
+              </td>
+
+              <td>
+                <strong>{{ cuenta.reserva.cliente }}</strong>
+              </td>
+
+              <td>
+                <strong>{{ cuenta.reserva.paqueteNombre }}</strong>
+                <small class="texto-secundario">
+                  {{ cuenta.reserva.destino }}
+                </small>
+              </td>
+
+              <td>
+                {{ cuenta.reserva.total | currency:'USD':'symbol':'1.2-2' }}
+              </td>
+
+              <td class="texto-verde">
+                {{ cuenta.totalPagado | currency:'USD':'symbol':'1.2-2' }}
+              </td>
+
+              <td class="texto-naranja">
+                {{ cuenta.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+              </td>
+
+              <td>
+                <span class="estado"
+                      [class.estado-pendiente]="cuenta.estadoPago === 'Pendiente'"
+                      [class.estado-parcial]="cuenta.estadoPago === 'Abono parcial'"
+                      [class.estado-pagado]="cuenta.estadoPago === 'Pagado'">
+                  {{ cuenta.estadoPago }}
+                </span>
+              </td>
+
+              <td>
+                <div class="acciones">
+
+                  <button
+                    class="btn-historial"
+                    title="Ver historial"
+                    (click)="verHistorial(cuenta)">
+                    ↗
+                  </button>
+
+                  <button
+                    class="btn-pagar"
+                    *ngIf="cuenta.saldoPendiente > 0"
+                    (click)="abrirFormulario(cuenta)">
+                    Registrar pago
+                  </button>
+
+                  <span class="completo"
+                        *ngIf="cuenta.saldoPendiente <= 0">
+                    Completo ✓
+                  </span>
+
+                </div>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <!-- SIN RESULTADOS -->
+        <div class="sin-resultados" *ngIf="cuentasFiltradas.length === 0">
+
+          <div class="icono-vacio">▤</div>
+
+          <h3>No hay pagos para mostrar</h3>
+
+          <p *ngIf="cuentas.length === 0">
+            Aquí aparecerán las reservas confirmadas cuando se registren
+            en el módulo Reservas.
+          </p>
+
+          <p *ngIf="cuentas.length > 0">
+            No encontramos registros con los filtros seleccionados.
+          </p>
+
+          <a routerLink="/reservas" class="enlace-reservas">
+            Ir a Reservas →
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- INFORMACIÓN -->
+    <section class="nota-informativa">
+      <div class="nota-icono">ⓘ</div>
+      <div>
+        <strong>Modo demostración</strong>
+        <p>
+          Los pagos se registran de forma simulada. No se realizan cobros
+          bancarios ni transacciones reales.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+
+<!-- MODAL REGISTRAR PAGO -->
+<div class="fondo-modal" *ngIf="mostrarFormulario">
+
+  <section class="modal-pago">
+
+    <div class="modal-encabezado">
+      <div>
+        <span class="subtitulo">GESTIÓN FINANCIERA</span>
+        <h2>Registrar pago</h2>
+        <p>Registra un abono o cancela el saldo pendiente.</p>
+      </div>
+
+      <button class="btn-cerrar" (click)="cerrarFormulario()">
+        ×
+      </button>
+    </div>
+
+    <div class="resumen-reserva" *ngIf="reservaSeleccionada && cuentaSeleccionada">
+
+      <div>
+        <small>Código de reserva</small>
+        <strong>{{ reservaSeleccionada.codigo }}</strong>
+      </div>
+
+      <div>
+        <small>Cliente</small>
+        <strong>{{ reservaSeleccionada.cliente }}</strong>
+      </div>
+
+      <div>
+        <small>Paquete turístico</small>
+        <strong>{{ reservaSeleccionada.paqueteNombre }}</strong>
+      </div>
+
+      <div>
+        <small>Total de reserva</small>
+        <strong>
+          {{ reservaSeleccionada.total | currency:'USD':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+      <div>
+        <small>Total abonado</small>
+        <strong class="texto-verde">
+          {{ cuentaSeleccionada.totalPagado | currency:'USD':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+      <div>
+        <small>Saldo pendiente</small>
+        <strong class="texto-naranja">
+          {{ cuentaSeleccionada.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <div class="formulario-pago">
+
+      <div class="campo">
+        <label>Valor del pago ($) *</label>
+        <input
+          type="number"
+          min="0.01"
+          [max]="cuentaSeleccionada?.saldoPendiente || 0"
+          step="0.01"
+          [(ngModel)]="formulario.monto"
+          placeholder="Ingrese el valor"
+        />
+        <small>
+          Puedes registrar un abono parcial o cancelar el saldo completo.
+        </small>
+      </div>
+
+      <div class="campo">
+        <label>Método de pago *</label>
+        <select [(ngModel)]="formulario.metodo">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Transferencia bancaria">Transferencia bancaria</option>
+          <option value="Tarjeta de crédito/débito">Tarjeta de crédito/débito (simulada)</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Referencia o comprobante</label>
+        <input
+          type="text"
+          [(ngModel)]="formulario.referencia"
+          placeholder="Ej. REF-000123"
+        />
+      </div>
+
+      <div class="aviso-simulacion">
+        <span>ⓘ</span>
+        Este registro es demostrativo. No se procesará ningún cobro real.
+      </div>
+
+      <div class="error-formulario" *ngIf="error">
+        {{ error }}
+      </div>
+
+    </div>
+
+    <div class="modal-acciones">
+
+      <button class="btn-secundario" (click)="cerrarFormulario()">
+        Cancelar
+      </button>
+
+      <button class="btn-confirmar" (click)="registrarPago()">
+        Confirmar pago
+      </button>
+
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- MODAL HISTORIAL -->
+<div class="fondo-modal" *ngIf="mostrarDetalle">
+
+  <section class="modal-pago modal-historial">
+
+    <div class="modal-encabezado">
+      <div>
+        <span class="subtitulo">MOVIMIENTOS FINANCIEROS</span>
+        <h2>Historial de pagos</h2>
+        <p>
+          Reserva:
+          {{ cuentaSeleccionada?.reserva?.codigo }}
+        </p>
+      </div>
+
+      <button class="btn-cerrar" (click)="cerrarDetalle()">
+        ×
+      </button>
+    </div>
+
+    <div class="tabla-contenedor">
+
+      <table *ngIf="historialSeleccionado.length > 0">
+
+        <thead>
+          <tr>
+            <th>CÓDIGO</th>
+            <th>FECHA</th>
+            <th>MÉTODO</th>
+            <th>REFERENCIA</th>
+            <th>MONTO</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let pago of historialSeleccionado">
+
+            <td>
+              <strong class="codigo">{{ pago.codigo }}</strong>
+            </td>
+
+            <td>{{ pago.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+
+            <td>{{ pago.metodo }}</td>
+
+            <td>{{ pago.referencia || 'Sin referencia' }}</td>
+
+            <td class="texto-verde">
+              {{ pago.monto | currency:'USD':'symbol':'1.2-2' }}
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <div class="sin-resultados" *ngIf="historialSeleccionado.length === 0">
+        <h3>Sin pagos registrados</h3>
+        <p>Esta reserva todavía no tiene transacciones.</p>
+      </div>
+
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn-confirmar" (click)="cerrarDetalle()">
+        Cerrar
+      </button>
+    </div>
+
+  </section>
+
+</div>

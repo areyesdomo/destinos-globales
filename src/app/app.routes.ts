@@ -8,6 +8,7 @@ import { Paquetes } from './pages/paquetes/paquetes';
 import { Clientes } from './pages/clientes/clientes';
 import { Reportes } from './pages/reportes/reportes';
 import { Usuarios } from './pages/usuarios/usuarios';
+import { Pagos } from './pages/pagos/pagos';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'clientes', component: Clientes },
   { path: 'reportes', component: Reportes },
   { path: 'usuarios', component: Usuarios },
+  { path: 'pagos', component: Pagos },
 
   { path: '**', redirectTo: 'login' }
 ];

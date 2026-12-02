@@ -21,23 +21,47 @@
 }
 
 .topbar {
-  min-height: 88px;
-  padding: 15px 3%;
-  background: #ffffff;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  box-shadow: 0 3px 12px rgba(0, 70, 120, 0.08);
-  flex-wrap: wrap;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-height: 110px;
+  padding: 15px 3%;
+  gap: 22px;
+  background: #ffffff;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: #092e52;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+
+.brand-icon {
+  font-size: 37px;
+  flex-shrink: 0;
+}
+
+.brand h2 {
+  font-size: 19px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.brand h2 strong {
+  color: #00a9d6;
+}
+
+.brand small {
+  color: #66849a;
+  font-size: 11px;
+}
+
+.brand {
+  flex-shrink: 0;
 }
 
 .brand-icon {
@@ -61,11 +85,15 @@
 .navigation {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 6px;
   border: 1px solid #dcecf5;
   border-radius: 30px;
   background: #f8fcff;
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .navigation a {
@@ -93,7 +121,11 @@
 .profile {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+  flex: 0 0 auto;
+  min-width: max-content;
+  white-space: nowrap;
 }
 
 .avatar {
@@ -724,9 +756,28 @@ button:disabled {
    RESPONSIVE
 ============================== */
 
-@media (max-width: 1100px) {
+@media (max-width: 1250px) {
   .topbar {
-    justify-content: center;
+    gap: 12px;
+    padding-left: 2%;
+    padding-right: 2%;
+  }
+
+  .navigation a {
+    padding: 11px 10px;
+    font-size: 12px;
+  }
+
+  .brand h2 {
+    font-size: 17px;
+  }
+
+  .profile-info strong {
+    font-size: 11px;
+  }
+
+  .btn-logout {
+    padding: 10px 11px;
   }
 
   .grid-paquetes {
@@ -734,24 +785,31 @@ button:disabled {
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 850px) {
   .topbar {
-    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: auto;
+    padding: 15px 18px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
   }
 
   .navigation {
+    order: 3;
+    flex: 1 1 100%;
     width: 100%;
     overflow-x: auto;
     justify-content: flex-start;
   }
 
-  .navigation a {
-    padding: 10px;
-  }
-
   .profile {
-    width: 100%;
-    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-end;
   }
 
   .contenedor {
@@ -787,5 +845,196 @@ button:disabled {
 
   .modal {
     padding: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-info {
+    display: none;
+  }
+
+  .btn-logout {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .navigation a {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+}
+
+
+/* AJUSTE FINAL DE CABECERA */
+.brand,
+.brand:visited,
+.brand:hover,
+.brand:focus {
+  color: #092e52;
+  text-decoration: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 285px;
+  min-width: 245px;
+  text-decoration: none !important;
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+  line-height: 1;
+}
+
+.brand h2,
+.brand small {
+  text-decoration: none !important;
+}
+
+.navigation {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+
+.profile {
+  flex: 0 0 auto;
+  gap: 9px;
+}
+
+@media (min-width: 1251px) {
+  .topbar {
+    padding-left: 3.5%;
+    padding-right: 3.5%;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 1250px) and (min-width: 851px) {
+  .brand {
+    flex-basis: 225px;
+    min-width: 205px;
+  }
+
+  .navigation {
+    gap: 2px;
+  }
+
+  .navigation a {
+    padding: 10px 8px;
+    font-size: 11px;
+  }
+
+  .profile-info {
+    display: none;
+  }
+}
+
+/* =====================================
+   AJUSTE DE ESPACIOS EN LA BARRA SUPERIOR
+===================================== */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 14px;
+  width: 100%;
+  padding-left: 3%;
+  padding-right: 3%;
+  overflow: visible;
+}
+
+.brand {
+  flex: 0 1 285px;
+  min-width: 220px;
+}
+
+.navigation {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+}
+
+.navigation a {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 11px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.navigation a span {
+  margin-right: 4px;
+  font-size: 14px;
+}
+
+.profile {
+  flex: 0 0 auto;
+  min-width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-info {
+  white-space: nowrap;
+}
+
+.btn-logout {
+  white-space: nowrap;
+  padding: 10px 12px;
+}
+
+/* Pantallas medianas */
+@media (max-width: 1250px) and (min-width: 851px) {
+  .brand {
+    min-width: 190px;
+    flex-basis: 210px;
+  }
+
+  .brand h2 {
+    font-size: 16px;
+  }
+
+  .navigation a {
+    padding: 10px 7px;
+    font-size: 11px;
+  }
+
+  .profile-info {
+    display: none;
+  }
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 850px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+  }
+
+  .navigation {
+    flex: 1 1 100%;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+
+  .profile {
+    flex: 0 0 auto;
   }
 }

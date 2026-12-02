@@ -1,30 +1,63 @@
 
 <header class="topbar">
-  <a routerLink="/dashboard" class="brand">
-    <div class="brand-icon">✈</div>
-    <div class="brand-text">
-      <strong>Destinos Globales</strong>
-      <span>Agencia de viajes</span>
+
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">🌐</span>
+      <div>
+        <h2>Destinos <strong>Globales</strong></h2>
+        <small>Agencia de Viajes</small>
+      </div>
+    </a>
+
+    <nav class="navigation">
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a routerLink="/reservas"
+         routerLinkActive="active">
+        <span>▣</span> Reservas
+      </a>
+
+      <a routerLink="/pagos" routerLinkActive="active">
+  <span class="nav-icon">▣</span>
+  Pagos
+</a>
+
+      <a routerLink="/paquetes"
+         routerLinkActive="active">
+        <span>✈</span> Paquetes
+      </a>
+
+      <a routerLink="/clientes"
+         routerLinkActive="active">
+        <span>♟</span> Clientes
+      </a>
+
+      <a routerLink="/reportes"
+         routerLinkActive="active">
+        <span>▥</span> Reportes
+      </a>
+
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">👤</div>
+
+      <div class="profile-info">
+        <strong>{{ nombreUsuario }}</strong>
+        <small>Administrador</small>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
     </div>
-  </a>
 
-  <nav class="navigation">
-    <a routerLink="/dashboard" routerLinkActive="active"
-       [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
-    <a routerLink="/reservas" routerLinkActive="active">Reservas</a>
-    <a routerLink="/paquetes" routerLinkActive="active">Paquetes</a>
-    <a routerLink="/clientes" routerLinkActive="active">Clientes</a>
-    <a routerLink="/reportes" routerLinkActive="active">Reportes</a>
-  </nav>
-
-  <div class="user-area">
-    <div class="avatar">{{ inicialUsuario }}</div>
-    <span class="user-name">{{ nombreUsuario }}</span>
-    <button class="logout-button" (click)="cerrarSesion()" title="Cerrar sesión">
-      <span>↪</span>
-    </button>
-  </div>
-</header>
+  </header>
 
 <main class="page-container">
 
