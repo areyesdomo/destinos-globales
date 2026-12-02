@@ -1,0 +1,347 @@
+
+<header class="topbar">
+  <a routerLink="/dashboard" class="brand">
+    <div class="brand-icon">✈</div>
+    <div class="brand-text">
+      <strong>Destinos Globales</strong>
+      <span>Agencia de viajes</span>
+    </div>
+  </a>
+
+  <nav class="navigation">
+    <a routerLink="/dashboard" routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+    <a routerLink="/reservas" routerLinkActive="active">Reservas</a>
+    <a routerLink="/paquetes" routerLinkActive="active">Paquetes</a>
+    <a routerLink="/clientes" routerLinkActive="active">Clientes</a>
+    <a routerLink="/reportes" routerLinkActive="active">Reportes</a>
+  </nav>
+
+  <div class="user-area">
+    <div class="avatar">{{ inicialUsuario }}</div>
+    <span class="user-name">{{ nombreUsuario }}</span>
+    <button class="logout-button" (click)="cerrarSesion()" title="Cerrar sesión">
+      <span>↪</span>
+    </button>
+  </div>
+</header>
+
+<main class="page-container">
+
+  <section class="page-heading">
+    <div>
+      <span class="eyebrow">GESTIÓN COMERCIAL</span>
+      <h1>Reservas y Cotizaciones</h1>
+      <p>Administra las reservas de tus clientes y genera cotizaciones de los paquetes turísticos.</p>
+    </div>
+
+    <div class="heading-actions">
+      <button class="btn btn-outline" (click)="refrescarPaquetes()">
+        ↻ Actualizar paquetes
+      </button>
+      <button class="btn btn-secondary" (click)="abrirFormulario('Cotización')">
+        + Nueva cotización
+      </button>
+      <button class="btn btn-primary" (click)="abrirFormulario('Reserva')">
+        + Nueva reserva
+      </button>
+    </div>
+  </section>
+
+  <div class="alert success" *ngIf="mensaje">
+    ✓ {{ mensaje }}
+  </div>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon blue">▣</div>
+      <div>
+        <span>Total de reservas</span>
+        <strong>{{ totalReservas }}</strong>
+        <small>Registros de reservas</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon purple">▤</div>
+      <div>
+        <span>Cotizaciones</span>
+        <strong>{{ totalCotizaciones }}</strong>
+        <small>Cotizaciones generadas</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <span>Reservas confirmadas</span>
+        <strong>{{ reservasConfirmadas }}</strong>
+        <small>Reservas confirmadas</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon orange">♧</div>
+      <div>
+        <span>Paquetes disponibles</span>
+        <strong>{{ paquetes.length }}</strong>
+        <small>Paquetes del catálogo</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="catalog-section">
+    <div class="section-heading">
+      <div>
+        <h2>Paquetes disponibles</h2>
+        <p>Selecciona uno de los paquetes registrados en el catálogo para realizar una reserva.</p>
+      </div>
+      <a routerLink="/paquetes" class="text-link">Ver catálogo →</a>
+    </div>
+
+    <div class="empty-state" *ngIf="paquetes.length === 0">
+      <div class="empty-icon">✈</div>
+      <h3>No hay paquetes registrados</h3>
+      <p>Primero debes crear paquetes en el módulo Paquetes. Aquí aparecerán automáticamente.</p>
+      <a routerLink="/paquetes" class="btn btn-primary">Ir a Paquetes</a>
+    </div>
+
+    <div class="package-grid" *ngIf="paquetes.length > 0">
+      <article class="package-card" *ngFor="let paquete of paquetes">
+        <div class="package-image">
+          <img *ngIf="paquete.imagen" [src]="paquete.imagen" [alt]="paquete.nombre">
+          <div *ngIf="!paquete.imagen" class="image-placeholder">✈</div>
+          <span class="days-badge">{{ paquete.duracion }} días</span>
+        </div>
+
+        <div class="package-content">
+          <h3>{{ paquete.nombre }}</h3>
+          <p class="package-destination">
+            <span>⌖</span> {{ paquete.destino }}<span *ngIf="paquete.pais">, {{ paquete.pais }}</span>
+          </p>
+
+          <div class="package-details">
+            <span>♧ {{ paquete.cupos }} cupos totales</span>
+            <strong>${{ paquete.precio | number:'1.2-2' }} <small>/ persona</small></strong>
+          </div>
+
+          <button class="btn btn-primary package-button"
+                  [disabled]="paquete.cupos <= 0"
+                  (click)="abrirFormulario('Reserva'); formulario.paqueteId = paquete.id">
+            Reservar este paquete
+          </button>
+          <button class="quote-link"
+                  (click)="abrirFormulario('Cotización'); formulario.paqueteId = paquete.id">
+            Solicitar cotización
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="records-section">
+    <div class="section-heading">
+      <div>
+        <h2>Historial de reservas y cotizaciones</h2>
+        <p>Consulta y administra todos los registros.</p>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="search-box">
+        <span>⌕</span>
+        <input type="text" [(ngModel)]="busqueda"
+               placeholder="Buscar por código, cliente o paquete...">
+      </div>
+
+      <select [(ngModel)]="filtroTipo">
+        <option value="Todos">Todos los tipos</option>
+        <option value="Reserva">Reservas</option>
+        <option value="Cotización">Cotizaciones</option>
+      </select>
+
+      <select [(ngModel)]="filtroEstado">
+        <option value="Todos">Todos los estados</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="Confirmada">Confirmada</option>
+        <option value="Cancelada">Cancelada</option>
+        <option value="Aceptada">Aceptada</option>
+        <option value="Rechazada">Rechazada</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table *ngIf="registrosFiltrados.length > 0">
+        <thead>
+          <tr>
+            <th>CÓDIGO</th>
+            <th>CLIENTE</th>
+            <th>PAQUETE / DESTINO</th>
+            <th>SALIDA</th>
+            <th>VIAJEROS</th>
+            <th>TOTAL</th>
+            <th>TIPO</th>
+            <th>ESTADO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let registro of registrosFiltrados">
+            <td><strong class="code">{{ registro.codigo }}</strong></td>
+            <td>{{ registro.cliente }}</td>
+            <td>
+              <strong>{{ registro.paqueteNombre }}</strong>
+              <small class="table-subtitle">{{ registro.destino }}</small>
+            </td>
+            <td>{{ registro.fechaSalida | date:'dd/MM/yyyy' }}</td>
+            <td>{{ registro.viajeros }}</td>
+            <td><strong>${{ registro.total | number:'1.2-2' }}</strong></td>
+            <td>
+              <span class="type-pill" [class.reservation]="registro.tipo === 'Reserva'"
+                    [class.quotation]="registro.tipo === 'Cotización'">
+                {{ registro.tipo }}
+              </span>
+            </td>
+            <td>
+              <span class="status-pill"
+                    [class.pending]="registro.estado === 'Pendiente'"
+                    [class.confirmed]="registro.estado === 'Confirmada' || registro.estado === 'Aceptada'"
+                    [class.cancelled]="registro.estado === 'Cancelada' || registro.estado === 'Rechazada'">
+                {{ registro.estado }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="action-btn edit" title="Editar"
+                        (click)="editarRegistro(registro)">✎</button>
+                <button class="action-btn delete" title="Eliminar"
+                        (click)="eliminarRegistro(registro)">×</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty-state table-empty" *ngIf="registrosFiltrados.length === 0">
+        <div class="empty-icon">▤</div>
+        <h3>No hay registros para mostrar</h3>
+        <p>Cuando registres reservas o cotizaciones, aparecerán en esta tabla.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-backdrop" *ngIf="mostrarFormulario" (click)="cerrarFormulario()">
+  <section class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">{{ modoEdicion ? 'ACTUALIZAR INFORMACIÓN' : 'NUEVO REGISTRO' }}</span>
+        <h2>{{ modoEdicion ? 'Editar' : 'Nueva' }} {{ formulario.tipo }}</h2>
+        <p>Completa los datos para continuar.</p>
+      </div>
+      <button class="close-button" (click)="cerrarFormulario()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Tipo de registro</label>
+        <select [(ngModel)]="formulario.tipo" [disabled]="modoEdicion">
+          <option value="Reserva">Reserva</option>
+          <option value="Cotización">Cotización</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre del cliente *</label>
+        <input type="text" [(ngModel)]="formulario.cliente"
+               placeholder="Ingrese el nombre completo">
+      </div>
+
+      <div class="form-group">
+        <label>Paquete turístico *</label>
+        <select [(ngModel)]="formulario.paqueteId">
+          <option value="">Seleccionar paquete</option>
+          <option *ngFor="let paquete of paquetes" [value]="paquete.id">
+            {{ paquete.nombre }} — {{ paquete.destino }} (${{ paquete.precio }})
+          </option>
+        </select>
+        <small *ngIf="paquetes.length === 0" class="field-help">
+          No existen paquetes. Registra uno en el módulo Paquetes.
+        </small>
+      </div>
+
+      <div class="package-summary" *ngIf="paqueteSeleccionado">
+        <div>
+          <span>Duración</span>
+          <strong>{{ duracionSeleccionada }} días</strong>
+        </div>
+        <div>
+          <span>Precio por persona</span>
+          <strong>${{ paqueteSeleccionado.precio | number:'1.2-2' }}</strong>
+        </div>
+        <div>
+          <span>Cupos disponibles</span>
+          <strong>{{ cuposDisponibles }}</strong>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha de salida *</label>
+          <input type="date" [(ngModel)]="formulario.fechaSalida" [min]="fechaMinima">
+        </div>
+
+        <div class="form-group">
+          <label>Cantidad de viajeros *</label>
+          <input type="number" min="1" [(ngModel)]="formulario.viajeros">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Estado</label>
+        <select [(ngModel)]="formulario.estado">
+          <ng-container *ngIf="formulario.tipo === 'Reserva'">
+            <option value="Pendiente">Pendiente</option>
+            <option value="Confirmada">Confirmada</option>
+            <option value="Cancelada">Cancelada</option>
+          </ng-container>
+          <ng-container *ngIf="formulario.tipo === 'Cotización'">
+            <option value="Pendiente">Pendiente</option>
+            <option value="Aceptada">Aceptada</option>
+            <option value="Rechazada">Rechazada</option>
+          </ng-container>
+        </select>
+      </div>
+
+      <div class="total-box" *ngIf="paqueteSeleccionado">
+        <div>
+          <span>Total estimado</span>
+          <small>{{ formulario.viajeros }} viajero(s) × ${{ paqueteSeleccionado.precio | number:'1.2-2' }}</small>
+        </div>
+        <strong>${{ precioTotal | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="alert error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <p class="form-note">
+        <span *ngIf="formulario.tipo === 'Cotización'">
+          La cotización no descuenta cupos del paquete.
+        </span>
+        <span *ngIf="formulario.tipo === 'Reserva'">
+          Los cupos se descuentan únicamente cuando la reserva está confirmada.
+        </span>
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="cerrarFormulario()">Cancelar</button>
+      <button class="btn btn-primary" (click)="guardarRegistro()">
+        {{ modoEdicion ? 'Guardar cambios' : 'Guardar registro' }}
+      </button>
+    </div>
+  </section>
+</div>

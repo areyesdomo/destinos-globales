@@ -1,0 +1,12 @@
+
+@if (mostrarEncabezadoPie) {
+  <app-encabezado></app-encabezado>
+}
+
+<main class="contenido-principal">
+  <router-outlet></router-outlet>
+</main>
+
+@if (mostrarEncabezadoPie) {
+  <app-pie-pagina></app-pie-pagina>
+}

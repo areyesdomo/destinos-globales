@@ -1,0 +1,557 @@
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div class="pagina-paquetes">
+
+  <!-- BARRA DE NAVEGACIÓN -->
+  <header class="topbar">
+
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">🌐</span>
+      <div>
+        <h2>Destinos <strong>Globales</strong></h2>
+        <small>Agencia de Viajes</small>
+      </div>
+    </a>
+
+    <nav class="navigation">
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a routerLink="/reservas"
+         routerLinkActive="active">
+        <span>▣</span> Reservas
+      </a>
+
+      <a routerLink="/paquetes"
+         routerLinkActive="active">
+        <span>✈</span> Paquetes
+      </a>
+
+      <a routerLink="/clientes"
+         routerLinkActive="active">
+        <span>♟</span> Clientes
+      </a>
+
+      <a routerLink="/reportes"
+         routerLinkActive="active">
+        <span>▥</span> Reportes
+      </a>
+
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">👤</div>
+
+      <div class="profile-info">
+        <strong>{{ nombreUsuario }}</strong>
+        <small>Administrador</small>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+
+  </header>
+
+
+  <!-- CONTENIDO DEL MÓDULO -->
+  <main class="contenedor">
+
+    <header class="encabezado-pagina">
+      <div>
+        <span class="subtitulo">GESTIÓN TURÍSTICA</span>
+        <h1>Paquetes turísticos</h1>
+        <p>Administra los paquetes y destinos disponibles en Destinos Globales.</p>
+      </div>
+
+      <button class="btn-principal" (click)="abrirFormulario()">
+        ＋ Nuevo paquete
+      </button>
+    </header>
+
+
+    <!-- ESTADÍSTICAS -->
+    <section class="estadisticas">
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-azul">✈</div>
+        <div>
+          <span>Total de paquetes</span>
+          <h2>{{ paquetes.length }}</h2>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-verde">◎</div>
+        <div>
+          <span>Destinos registrados</span>
+          <h2>{{ totalDestinos }}</h2>
+        </div>
+      </article>
+
+      <article class="tarjeta-estadistica">
+        <div class="icono icono-morado">$</div>
+        <div>
+          <span>Precio promedio</span>
+          <h2>${{ precioPromedio | number:'1.0-0' }}</h2>
+        </div>
+      </article>
+
+    </section>
+
+
+    <!-- CATÁLOGO -->
+    <section class="panel-paquetes">
+
+      <div class="barra-herramientas">
+        <div>
+          <h2>Catálogo de paquetes</h2>
+          <p>Consulta y administra los paquetes turísticos registrados.</p>
+        </div>
+
+        <div class="filtros">
+          <input
+            type="text"
+            placeholder="Buscar paquete o destino..."
+            [(ngModel)]="busqueda"
+          />
+
+          <select [(ngModel)]="categoriaSeleccionada">
+            @for (categoria of categorias; track categoria) {
+              <option [value]="categoria">{{ categoria }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+
+      <!-- TARJETAS DE PAQUETES -->
+      <div class="grid-paquetes">
+
+        @for (paquete of paquetesFiltrados; track paquete.id) {
+
+          <article class="tarjeta-paquete">
+
+            <div class="imagen-paquete">
+              <img
+                [src]="paquete.imagen || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800'"
+                [alt]="paquete.destino"
+              />
+
+              <span class="etiqueta-categoria">
+                {{ paquete.categoria }}
+              </span>
+            </div>
+
+            <div class="contenido-paquete">
+
+              <div class="ubicacion">
+                📍 {{ paquete.destino }}, {{ paquete.pais }}
+              </div>
+
+              <h3>{{ paquete.nombre }}</h3>
+
+              <p class="descripcion">
+                {{ paquete.descripcion }}
+              </p>
+
+              <div class="datos-paquete">
+                <span>◷ {{ paquete.duracion }} días</span>
+                <span>♧ {{ paquete.cupos }} cupos</span>
+              </div>
+
+              <div class="pie-tarjeta">
+
+                <div class="precio">
+                  <small>Precio por persona</small>
+                  <strong>${{ paquete.precio | number:'1.2-2' }}</strong>
+                </div>
+
+                <button
+                  class="btn-detalles"
+                  (click)="verDetalles(paquete)"
+                >
+                  Ver detalles
+                </button>
+
+              </div>
+
+              <div class="acciones-tarjeta">
+
+                <button
+                  class="btn-editar"
+                  (click)="editarPaquete(paquete)"
+                >
+                  ✎ Editar
+                </button>
+
+                <button
+                  class="btn-eliminar"
+                  (click)="eliminarPaquete(paquete)"
+                >
+                  🗑 Eliminar
+                </button>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+        @if (paquetesFiltrados.length === 0) {
+          <div class="sin-resultados">
+            <span>🔎</span>
+            <h3>No se encontraron paquetes</h3>
+            <p>Intenta cambiar la búsqueda o la categoría.</p>
+          </div>
+        }
+
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+
+<!-- MODAL REGISTRAR Y EDITAR -->
+@if (mostrarFormulario) {
+
+  <div class="fondo-modal">
+
+    <div class="modal" role="dialog" aria-modal="true">
+
+      <div class="modal-encabezado">
+        <div>
+          <span class="subtitulo">CATÁLOGO TURÍSTICO</span>
+          <h2>
+            {{ modoEdicion ? 'Modificar paquete' : 'Registrar nuevo paquete' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="btn-cerrar"
+          (click)="cerrarFormulario()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardarPaquete()">
+
+        <div class="formulario-grid">
+
+          <div class="campo campo-completo">
+            <label>Nombre del paquete *</label>
+            <input
+              type="text"
+              name="nombre"
+              [(ngModel)]="nuevoPaquete.nombre"
+              placeholder="Ej. Aventura por Europa"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label>Destino *</label>
+            <input
+              type="text"
+              name="destino"
+              [(ngModel)]="nuevoPaquete.destino"
+              placeholder="Ej. París"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label>País *</label>
+            <input
+              type="text"
+              name="pais"
+              [(ngModel)]="nuevoPaquete.pais"
+              placeholder="Ej. Francia"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label>Categoría</label>
+            <select name="categoria" [(ngModel)]="nuevoPaquete.categoria">
+              <option value="Aventura">Aventura</option>
+              <option value="Playa">Playa</option>
+              <option value="Cultural">Cultural</option>
+              <option value="Familiar">Familiar</option>
+              <option value="Lujo">Lujo</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>Duración (días)</label>
+            <input
+              type="number"
+              name="duracion"
+              min="1"
+              [(ngModel)]="nuevoPaquete.duracion"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label>Precio por persona ($) *</label>
+            <input
+              type="number"
+              name="precio"
+              min="0.01"
+              step="0.01"
+              [(ngModel)]="nuevoPaquete.precio"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label>Cupos disponibles</label>
+            <input
+              type="number"
+              name="cupos"
+              min="0"
+              [(ngModel)]="nuevoPaquete.cupos"
+            />
+          </div>
+
+          <div class="campo">
+            <label>Hotel</label>
+            <input
+              type="text"
+              name="hotel"
+              [(ngModel)]="nuevoPaquete.hotel"
+              placeholder="Nombre del hotel"
+            />
+          </div>
+
+          <div class="campo">
+            <label>Transporte</label>
+            <select name="transporte" [(ngModel)]="nuevoPaquete.transporte">
+              <option value="Avión">Avión</option>
+              <option value="Bus">Bus</option>
+              <option value="Avión y transporte turístico">Avión y transporte turístico</option>
+              <option value="Avión y tren">Avión y tren</option>
+              <option value="Transporte privado">Transporte privado</option>
+            </select>
+          </div>
+
+          <!-- FOTOGRAFÍA -->
+          <div class="campo campo-completo">
+            <label>Fotografía del destino</label>
+
+            <div class="zona-imagen">
+
+              @if (imagenVistaPrevia) {
+
+                <div class="previsualizacion">
+                  <img
+                    [src]="imagenVistaPrevia"
+                    alt="Vista previa del destino"
+                  />
+
+                  <button
+                    type="button"
+                    class="btn-quitar-imagen"
+                    (click)="quitarImagen()"
+                  >
+                    ✕ Quitar imagen
+                  </button>
+                </div>
+
+              } @else {
+
+                <label class="selector-imagen">
+                  <span class="icono-subir">↑</span>
+                  <strong>Seleccionar fotografía</strong>
+                  <small>JPG, PNG o WEBP. Máximo 10 MB.</small>
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    (change)="seleccionarImagen($event)"
+                  />
+                </label>
+
+              }
+
+              @if (imagenVistaPrevia) {
+                <label class="cambiar-imagen">
+                  Cambiar fotografía
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    (change)="seleccionarImagen($event)"
+                  />
+                </label>
+              }
+
+              @if (procesandoImagen) {
+                <p class="mensaje-imagen">Procesando imagen...</p>
+              }
+
+            </div>
+          </div>
+
+          <div class="campo campo-completo">
+            <label>Descripción</label>
+            <textarea
+              name="descripcion"
+              rows="3"
+              [(ngModel)]="nuevoPaquete.descripcion"
+              placeholder="Describe el paquete turístico..."
+            ></textarea>
+          </div>
+
+          <div class="campo campo-completo">
+            <label>Itinerario</label>
+            <textarea
+              name="itinerario"
+              rows="4"
+              [(ngModel)]="nuevoPaquete.itinerario"
+              placeholder="Describe las actividades de cada día..."
+            ></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-acciones">
+
+          <button
+            type="button"
+            class="btn-secundario"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-principal"
+            [disabled]="procesandoImagen"
+          >
+            {{ modoEdicion ? 'Guardar cambios' : 'Registrar paquete' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}
+
+
+<!-- MODAL DE DETALLES -->
+@if (mostrarDetalle && paqueteSeleccionado) {
+
+  <div class="fondo-modal">
+
+    <div class="modal modal-detalle" role="dialog" aria-modal="true">
+
+      <div class="modal-encabezado">
+        <div>
+          <span class="subtitulo">INFORMACIÓN TURÍSTICA</span>
+          <h2>{{ paqueteSeleccionado.nombre }}</h2>
+        </div>
+
+        <button class="btn-cerrar" (click)="cerrarDetalle()">
+          ✕
+        </button>
+      </div>
+
+      <img
+        class="imagen-detalle"
+        [src]="paqueteSeleccionado.imagen"
+        [alt]="paqueteSeleccionado.destino"
+      />
+
+      <div class="detalle-informacion">
+
+        <h3>
+          {{ paqueteSeleccionado.destino }},
+          {{ paqueteSeleccionado.pais }}
+        </h3>
+
+        <p>{{ paqueteSeleccionado.descripcion }}</p>
+
+        <div class="detalle-grid">
+
+          <div>
+            <small>Categoría</small>
+            <strong>{{ paqueteSeleccionado.categoria }}</strong>
+          </div>
+
+          <div>
+            <small>Duración</small>
+            <strong>{{ paqueteSeleccionado.duracion }} días</strong>
+          </div>
+
+          <div>
+            <small>Precio</small>
+            <strong>${{ paqueteSeleccionado.precio | number:'1.2-2' }}</strong>
+          </div>
+
+          <div>
+            <small>Cupos</small>
+            <strong>{{ paqueteSeleccionado.cupos }}</strong>
+          </div>
+
+          <div>
+            <small>Hotel</small>
+            <strong>{{ paqueteSeleccionado.hotel || 'No especificado' }}</strong>
+          </div>
+
+          <div>
+            <small>Transporte</small>
+            <strong>{{ paqueteSeleccionado.transporte }}</strong>
+          </div>
+
+        </div>
+
+        <div class="itinerario">
+          <h4>Itinerario del viaje</h4>
+          <p>
+            {{ paqueteSeleccionado.itinerario || 'Sin itinerario registrado.' }}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="modal-acciones">
+
+        <button
+          class="btn-secundario"
+          (click)="editarPaquete(paqueteSeleccionado)"
+        >
+          Modificar
+        </button>
+
+        <button
+          class="btn-principal"
+          (click)="cerrarDetalle()"
+        >
+          Cerrar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
